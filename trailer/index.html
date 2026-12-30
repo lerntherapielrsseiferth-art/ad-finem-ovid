@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trailer zur Ovid-App von Ad finem</title>
+<meta name="description" content="Ovid lesen, hören und verstehen: der Trailer zur Ovid-App von Ad finem.">
+<meta property="og:title" content="Trailer zur Ovid-App von Ad finem">
+<meta property="og:description" content="Ovid lesen, hören und verstehen: der Trailer in 75 Sekunden.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:url" content="https://lerntherapielrsseiferth-art.github.io/ad-finem-ovid/trailer/">
+<meta property="og:image" content="https://lerntherapielrsseiferth-art.github.io/ad-finem-ovid/trailer/quer.jpg">
+<link rel="icon" href="../ovid/icon-192.png">
+<style>
+@font-face{font-family:Cinzel;font-weight:600 700;font-display:swap;src:url(../ovid/fonts/cinzel-latin.woff2) format('woff2')}
+@font-face{font-family:'Alegreya Sans';font-weight:400;font-display:swap;src:url(../ovid/fonts/alegreya-sans-400-latin.woff2) format('woff2')}
+@font-face{font-family:'Alegreya Sans';font-weight:700;font-display:swap;src:url(../ovid/fonts/alegreya-sans-700-latin.woff2) format('woff2')}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#083f78;color:#fff;font:400 19px/1.5 'Alegreya Sans',system-ui,sans-serif;text-align:center;padding:28px 16px 32px}
+h1{font:700 clamp(26px,5vw,40px)/1.2 Cinzel,Georgia,serif;margin:0 0 4px}
+p{margin:0 0 20px}
+video{display:block;margin:0 auto 22px;max-width:100%;max-height:72vh;border-radius:12px;background:#0a64b5}
+.quer{width:min(100%,960px);aspect-ratio:16/9}
+.hoch{height:72vh;aspect-ratio:9/16}
+a{color:#fff;text-underline-offset:3px}
+.knopf{display:inline-block;background:#e8c27a;color:#0b2138;font-weight:700;text-decoration:none;padding:12px 22px;border-radius:10px}
+a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+footer{font-size:16px;margin-top:26px}
+footer a{display:inline-block;padding:8px 10px}
+</style>
+</head>
+<body>
+<main>
+<h1>Die Ovid-App von Ad&nbsp;finem</h1>
+<p>Der Trailer in 75 Sekunden, mit Untertiteln</p>
+<video id="film" class="quer" controls playsinline preload="metadata" poster="quer.jpg" src="ovid-trailer-quer.mp4?v=3" aria-label="Trailer zur Ovid-App"></video>
+<p>Deinen Zugang bekommst du bei Marie Christiane Seiferth, Lerntherapie LRS.</p>
+<a class="knopf" href="mailto:lerntherapie-lrs@mail.de?subject=Ovid-App">E-Mail schreiben</a>
+</main>
+<footer><a href="../ovid/">Zur Ovid-App</a><a href="../ovid/#impressum">Impressum</a><a href="../ovid/#datenschutz">Datenschutz</a></footer>
+<script>
+if (matchMedia('(max-width:600px) and (orientation:portrait)').matches) {
+  const f = document.getElementById('film');
+  f.className = 'hoch'; f.poster = 'hochkant.jpg'; f.src = 'ovid-trailer-hochkant.mp4?v=3';
+}
+</script>
+</body>
+</html>

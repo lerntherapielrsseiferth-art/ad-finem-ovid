@@ -1,0 +1,37 @@
+AD FINEM ALS APP – SO GEHT'S
+============================
+
+1) Online stellen (einmalig, kostenlos)
+   - https://app.netlify.com/drop öffnen
+   - den ganzen entpackten Ordner (mit index.html) in das Feld ziehen
+   - Netlify zeigt eine Adresse wie https://dein-name.netlify.app
+   Bei einem Update: im Netlify-Projekt unter „Deploys“ den neuen Ordner hineinziehen.
+   Die installierten Apps holen sich die neue Version beim nächsten Öffnen selbst.
+
+2) Auf dem Gerät installieren
+   - Android (Chrome): Adresse öffnen → Menü ⋮ → „App installieren“
+   - iPhone/iPad (Safari): Adresse öffnen → Teilen-Symbol → „Zum Home-Bildschirm“
+   - Windows/Mac (Chrome oder Edge): Installieren-Symbol rechts in der Adressleiste
+   Danach startet Ad finem wie eine echte App: eigenes Icon, ohne Browserleiste,
+   offline nutzbar. Lange auf das Icon drücken (Android/PC) zeigt Schnellstarts
+   für Vokabeln, Formen, Klassenarbeitstraining und Fehler.
+
+3) Fertige Android-App (APK) – NEU in Version 44
+   - Datei „AdFinem-v44.apk“ aufs Android-Handy kopieren (Mail, Cloud, USB)
+     und antippen. Beim ersten Mal fragt Android, ob Installationen aus dieser
+     Quelle erlaubt sind → erlauben.
+   - Die App läuft komplett offline (keine Internet-Berechtigung), liest Wörter
+     über die Sprachausgabe des Handys vor und kann Lernzettel drucken bzw. als
+     PDF speichern. Die Zurück-Taste springt zur vorherigen Seite.
+   - Für Google Play: „AdFinem-v44.aab“ in der Play Console hochladen
+     (Entwicklerkonto einmalig 25 US-Dollar).
+   - WICHTIG: Für spätere Updates braucht man denselben Signaturschlüssel.
+     Den Ordner „SIGNATUR-GEHEIM“ sicher aufbewahren (z. B. USB-Stick + Passwort-
+     manager) und nicht weitergeben. Ohne ihn lässt sich die App nicht mehr
+     aktualisieren, sondern nur neu veröffentlichen.
+   - Neu bauen nach Änderungen: Ordner „android-projekt“, die neue index.html
+     nach app/src/main/assets kopieren, versionCode in app/build.gradle erhöhen,
+     dann „./gradlew assembleRelease bundleRelease“ (Android Studio oder SDK nötig).
+
+Hinweis: Der Lernstand liegt im Speicher des Geräts. Zum Umziehen zwischen
+Browser und App: Start → „Lernstand sichern und übertragen“.
