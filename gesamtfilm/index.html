@@ -35,12 +35,27 @@ button{width:100%;min-height:48px;display:flex;justify-content:space-between;ali
 button[aria-current]{background:#e8c27a;color:#0b2138;border-color:#e8c27a}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 small{font-size:16px;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+#zugang{width:min(100%,420px);margin:24px auto;padding:26px 24px;background:#fff;color:#0b2138;border-radius:20px}
+#zugang label{display:block;margin:0 0 12px}
+#zugang input{width:100%;font:inherit;font-size:21px;text-align:center;letter-spacing:.06em;text-transform:uppercase;padding:12px;border:2px solid #0a64b5;border-radius:10px;color:#0b2138;background:#fff}
+#zugang input:focus-visible{outline:3px solid #e8c27a;outline-offset:2px}
+#zugang p{margin:8px 0;min-height:1.5em;color:#a3231b;font-weight:700}
+#zugang button{justify-content:center;background:#0a64b5;font-weight:700}
 </style>
 </head>
 <body>
 <main>
 <h1>Ovid: Der Gesamtfilm</h1>
 <p>Sieben Mythen mit Text, Vokabeln und Grammatik, 2&nbsp;Stunden 55&nbsp;Minuten, mit Untertiteln</p>
+<form id="zugang" autocomplete="off" hidden>
+<label for="zcode">Bitte gib deinen <b>Zugangscode</b> ein. Es ist derselbe wie für die Ovid-App.</label>
+<input id="zcode" type="text" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="OVID-XXXX-XXXX">
+<p id="zmeld" role="alert"></p>
+<button>Weiter</button>
+</form>
+<noscript><p>Bitte schalte JavaScript ein, um den Film zu sehen.</p></noscript>
+<div id="inhalt" hidden>
 <video id="film" class="quer" controls playsinline preload="metadata" poster="bild.jpg" aria-label="Ovid: Der Gesamtfilm"></video>
 <p id="hinweis" role="alert" hidden>Der Film lässt sich gerade nicht laden. Prüfe deine Internetverbindung und lade die Seite neu.</p>
 <h2>Kapitel</h2>
@@ -63,18 +78,50 @@ small{font-size:16px;font-variant-numeric:tabular-nums}
 <li><button type="button" data-t="9813.2"><span>7. Pygmalion: Text, Vokabeln, Grammatik</span><small>2:43:33</small></button></li>
 <li><button type="button" data-t="10501.88"><span>Schluss</span><small>2:55:01</small></button></li>
 </ol>
+</div>
 </main>
 <footer><a href="../ovid/">Zur Ovid-App</a><a href="../ovid/#impressum">Impressum</a><a href="../ovid/#datenschutz">Datenschutz</a></footer>
 <script src="hls.js"></script>
 <script>
-const f = document.getElementById('film'), K = [...document.querySelectorAll('button[data-t]')], Q = 'film/film.m3u8';
+const f = document.getElementById('film'), K = [...document.querySelectorAll('button[data-t]')];
 const fehler = () => { document.getElementById('hinweis').hidden = false; };
-if (f.canPlayType('application/vnd.apple.mpegurl')) { f.src = Q; f.addEventListener('error', fehler); }
-else if (window.Hls && Hls.isSupported()) {
-  const h = new Hls({maxBufferLength: 60});
-  h.on(Hls.Events.ERROR, (e, d) => { if (d.fatal) fehler(); });
-  h.loadSource(Q); h.attachMedia(f);
-} else fehler();
+const starte = Q => {
+  document.getElementById('zugang').hidden = true; document.getElementById('inhalt').hidden = false;
+  if (f.canPlayType('application/vnd.apple.mpegurl')) { f.src = Q; f.addEventListener('error', fehler); }
+  else if (window.Hls && Hls.isSupported()) {
+    const h = new Hls({maxBufferLength: 60});
+    h.on(Hls.Events.ERROR, (e, d) => { if (d.fatal) fehler(); });
+    h.loadSource(Q); h.attachMedia(f);
+  } else fehler();
+};
+// Der Code wird auf dem Gerät umgerechnet; ob er gilt, entscheidet der Server (worker.js).
+const S = 'ovid-ad-finem:gesamtfilm', Z = document.getElementById('zugang'), I = document.getElementById('zcode'), M = document.getElementById('zmeld');
+const adresse = v => `film/${v}/film.m3u8`, pruefe = v => fetch(adresse(v), {cache: 'no-store'}).then(r => r.status);
+const wert = async t => {
+  const s = new TextEncoder(), k = await crypto.subtle.importKey('raw', s.encode(t), 'PBKDF2', false, ['deriveBits']);
+  return [...new Uint8Array(await crypto.subtle.deriveBits({name: 'PBKDF2', hash: 'SHA-256', salt: s.encode('ad-finem-gesamtfilm-2026'), iterations: 300000}, k, 256))].map(b => b.toString(16).padStart(2, '0')).join('');
+};
+const NETZ = 'Der Code lässt sich gerade nicht prüfen. Prüfe deine Internetverbindung und versuche es noch einmal.';
+Z.addEventListener('submit', async ev => {
+  ev.preventDefault();
+  let t = I.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (t.length === 8) t = 'OVID' + t;
+  if (!t) { M.textContent = 'Bitte gib deinen Code ein.'; return I.focus(); }
+  const b = Z.querySelector('button'); b.disabled = true; M.textContent = '';
+  let v = '', s = 0; try { v = await wert(t); s = await pruefe(v); } catch (e) {}
+  b.disabled = false;
+  if (s === 200) { try { localStorage.setItem(S, v); } catch (e) {} starte(adresse(v)); }
+  else if (s === 403) { M.textContent = 'Der Code stimmt leider nicht. Bitte noch einmal versuchen.'; I.select(); }
+  else M.textContent = NETZ;
+});
+(async () => {
+  let v = null; try { v = localStorage.getItem(S); } catch (e) {}
+  if (/^[0-9a-f]{64}$/.test(v || '')) {
+    let s = 0; try { s = await pruefe(v); } catch (e) {}
+    if (s === 200) return starte(adresse(v));
+    if (s === 403) { try { localStorage.removeItem(S); } catch (e) {} } else M.textContent = NETZ;
+  }
+  Z.hidden = false;
+})();
 const springe = t => {
   const los = () => { f.currentTime = t; };
   if (f.readyState) los(); else f.addEventListener('loadedmetadata', los, {once: true});

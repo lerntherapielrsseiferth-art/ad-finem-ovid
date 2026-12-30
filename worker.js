@@ -1,7 +1,33 @@
 import LAENGEN from './laengen.json';
 // Cloudflare liefert Dateien immer ganz aus. Safari auf iPad und iPhone braucht für Filme und Ton aber Teilstücke (206).
+// Gesamtfilm nur mit Zugangscode: Hier stehen nur Prüfwerte, nicht die Codes. Eine Zeile löschen sperrt den Code.
+const FILM = [
+  'df1d15e9ce1565b67e51a9279c795d580e3a2f58372bb6f70561ae1a90164d7d', // eigener Code
+  '58f734663ec87ae6dffa995f7c6ca5048184011b9c89bfc62f60fe1fe528681b', // Code 1
+  'e7cbbeab3dfb7469b05eb91877b1a7239c99cd473d609f3ba53cd7c3cbfed9fb', // Code 2
+  '98c2f9064b8630771d676744101b6b554e6c7019af546ad086cd76b630ad0aed', // Code 3
+  '8e3e3191579c50abeb0ebf369513b10e3834b6a80bbd354079ca09dde11673a4', // Code 4
+  '54fb1b6fc5f7d0ed1061fb63ff951b257b28089e4fdcf8f7d6e965f2ccb9b131', // Code 5
+  'ad8cb7497f61b044aa05b43776ff0a7ee34adf6b21e1a9e74b618869a930ee67', // Code 6
+  '33ab4daa1f66655f74cdecd1fda761b79786a0f9c85c9d391de139f8174f238b', // Code 7
+  '2f5d390aaf2668238f2a6b3920194845ceaf4359e65ab9780a230ec66f300258', // Code 8
+  '224526d25df0adc4aeab7acdfa783d6233af11470154ec204db8f8ab7243a1ae', // Code 9
+  'd10cb41c23899266aa9320d88e74fb89da4de7dbfd4162c286372022e7834ded', // Code 10
+];
+const zu = () => new Response('Zugangscode nötig', {status: 403, headers: {'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store'}});
+async function gesamtfilm(pfad, request, env) {
+  const m = /^\/gesamtfilm\/film\/([0-9a-f]{64})\/(film\.m3u8|init\.mp4|\d+\.mp4)$/.exec(pfad);
+  if (!m) return zu();
+  const p = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(m[1])))].map(b => b.toString(16).padStart(2, '0')).join('');
+  if (!FILM.includes(p)) return zu();
+  return env.ASSETS.fetch(new Request(new URL('/gesamtfilm/film/' + m[2], request.url), {method: request.method}));
+}
+
 export default {
   async fetch(request, env) {
+    let pfad = new URL(request.url).pathname;
+    try { pfad = decodeURIComponent(pfad); } catch (e) { return zu(); }
+    if (/^\/+gesamtfilm\/+film(\/|$)/i.test(pfad)) return gesamtfilm(pfad, request, env);
     const bereich = request.method === 'GET' && request.headers.get('range');
     const kopf = new Headers(request.headers);
     if (bereich) for (const n of ['range', 'if-none-match', 'if-modified-since', 'accept-encoding']) kopf.delete(n);
