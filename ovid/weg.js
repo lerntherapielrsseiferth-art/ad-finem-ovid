@@ -57,7 +57,7 @@ function buehne(i) {                          // i < 0: keine Station offen
   const w = W[i], weiter = !FV.paused || spiele; wi = i; amEnde = false; marke = ''; spiele = false; phase = wPhasen(w)[0];
   if (fvDatei !== w.f) {
     fvDatei = w.f; if (fvUrl) { URL.revokeObjectURL(fvUrl); fvUrl = ''; }
-    FM.textContent = ''; wunsch = w.a; FV.poster = `bilder/${w.m || 'erklaerfilm'}.jpg`; FV.src = `filme/${w.f}.mp4`; FV.dataset.ganz = ''; FV.load();
+    FM.textContent = ''; wunsch = w.a; FV.poster = `bilder/${w.m || 'erklaerfilm'}.jpg`; FV.src = `${window.FILMWEG || 'filme/'}${w.f}.mp4`; FV.dataset.ganz = ''; FV.load();
     if (weiter) FV.play().catch(() => {});
   } else if (FV.currentTime < w.a - .4 || FV.currentTime > w.b - .3) springe(w.a);
 }
@@ -70,7 +70,7 @@ FV.addEventListener('error', () => { if (FV.getAttribute('src') && !FV.dataset.g
 async function ganzLaden() {                  // Server ohne Teilabruf: Film einmal ganz holen
   const d = fvDatei, ab = wunsch || FV.currentTime, lief = !FV.paused; FV.dataset.ganz = '1';
   try {
-    const r = await fetch(`filme/${d}.mp4`); if (!r.ok) throw 0; const rd = r.body.getReader(), T_ = []; let n = 0;
+    const r = await fetch(`${window.FILMWEG || 'filme/'}${d}.mp4`); if (!r.ok) throw 0; const rd = r.body.getReader(), T_ = []; let n = 0;
     for (;;) { const x = await rd.read(); if (x.done) break; if (d !== fvDatei) return rd.cancel(); T_.push(x.value); n += x.value.length; FM.textContent = `Der Film wird geladen: ${Math.round(n / 1e6)} MB`; }
     if (d !== fvDatei) return; fvUrl = URL.createObjectURL(new Blob(T_, {type: 'video/mp4'})); wunsch = W[wi] && W[wi].f === d && (ab < W[wi].a || ab > W[wi].b) ? W[wi].a : ab; FV.src = fvUrl; FM.textContent = ''; if (lief) FV.play().catch(() => {});
   } catch (e) { if (d === fvDatei) FM.textContent = 'Der Film braucht Internet. Lesen und Üben geht trotzdem.'; }

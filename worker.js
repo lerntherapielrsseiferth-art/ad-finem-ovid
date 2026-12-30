@@ -1,6 +1,6 @@
 import LAENGEN from './laengen.json';
 // Cloudflare liefert Dateien immer ganz aus. Safari auf iPad und iPhone braucht für Filme und Ton aber Teilstücke (206).
-// Gesamtfilm nur mit Zugangscode: Hier stehen nur Prüfwerte, nicht die Codes. Eine Zeile löschen sperrt den Code.
+// Gesamtfilm und Einzelfilme der Ovid-App nur mit Zugangscode: Hier stehen nur Prüfwerte, nicht die Codes. Eine Zeile löschen sperrt den Code.
 const FILM = [
   'df1d15e9ce1565b67e51a9279c795d580e3a2f58372bb6f70561ae1a90164d7d', // eigener Code
   '58f734663ec87ae6dffa995f7c6ca5048184011b9c89bfc62f60fe1fe528681b', // Code 1
@@ -15,26 +15,31 @@ const FILM = [
   'd10cb41c23899266aa9320d88e74fb89da4de7dbfd4162c286372022e7834ded', // Code 10
 ];
 const zu = () => new Response('Zugangscode nötig', {status: 403, headers: {'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store'}});
-async function gesamtfilm(pfad, request, env) {
-  const m = /^\/gesamtfilm\/film\/([0-9a-f]{64})\/(film\.m3u8|init\.mp4|\d+\.mp4)$/.exec(pfad);
-  if (!m) return zu();
-  const p = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(m[1])))].map(b => b.toString(16).padStart(2, '0')).join('');
-  if (!FILM.includes(p)) return zu();
-  return env.ASSETS.fetch(new Request(new URL('/gesamtfilm/film/' + m[2], request.url), {method: request.method}));
+// Adresse eines Films: …/film/<Zugang>/300.mp4 oder …/filme/<Zugang>/daphne.mp4. Ergebnis: Adresse der Datei, sonst nichts.
+async function filmdatei(pfad) {
+  const m = /^\/(gesamtfilm\/film|ovid\/filme)\/([0-9a-f]{64})\/([a-z0-9]+\.(?:mp4|m3u8))$/.exec(pfad);
+  if (!m) return '';
+  const p = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(m[2])))].map(b => b.toString(16).padStart(2, '0')).join('');
+  return FILM.includes(p) ? `/${m[1]}/${m[3]}` : '';
 }
 
 export default {
   async fetch(request, env) {
     let pfad = new URL(request.url).pathname;
     try { pfad = decodeURIComponent(pfad); } catch (e) { return zu(); }
-    if (/^\/+gesamtfilm\/+film(\/|$)/i.test(pfad)) return gesamtfilm(pfad, request, env);
+    const url = new URL(request.url);
+    if (/^\/+(gesamtfilm\/+film|ovid\/+filme)(\/|$)/i.test(pfad)) {
+      const d = await filmdatei(pfad);
+      if (!d) return zu();
+      url.pathname = d;
+    }
     const bereich = request.method === 'GET' && request.headers.get('range');
     const kopf = new Headers(request.headers);
     if (bereich) for (const n of ['range', 'if-none-match', 'if-modified-since', 'accept-encoding']) kopf.delete(n);
-    const datei = await env.ASSETS.fetch(new Request(request.url, {method: request.method, headers: kopf}));
+    const datei = await env.ASSETS.fetch(new Request(url, {method: request.method, headers: kopf}));
     const antwort = new Headers(datei.headers);
     antwort.set('accept-ranges', 'bytes');
-    const m = bereich && /^bytes=(\d*)-(\d*)$/.exec(bereich.trim()), laenge = Number(datei.headers.get('content-length')) || LAENGEN[decodeURIComponent(new URL(request.url).pathname)];
+    const m = bereich && /^bytes=(\d*)-(\d*)$/.exec(bereich.trim()), laenge = Number(datei.headers.get('content-length')) || LAENGEN[decodeURIComponent(url.pathname)];
     if (!m || (!m[1] && !m[2]) || datei.status !== 200 || !laenge || !datei.body) return new Response(datei.body, {status: datei.status, headers: antwort});
     const von = m[1] ? Number(m[1]) : Math.max(0, laenge - Number(m[2]));
     const bis = m[1] && m[2] ? Math.min(Number(m[2]), laenge - 1) : laenge - 1;

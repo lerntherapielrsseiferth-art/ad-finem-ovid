@@ -1,6 +1,6 @@
 /* Texte und Vokabeln zum Anhören (ton/t-…-text, ton/w-a usw.) kommen beim ersten Anhören in den Speicher. */
 /* Offline-Speicher: Texte, Übungen und Versaufnahmen. Filme und PDFs kommen immer aus dem Netz. */
-const NAME = 'ovid-ad-finem-16';
+const NAME = 'ovid-ad-finem-17';
 // Neu gesprochene Aufnahmen (bessere Aussprache): nicht aus einer älteren Fassung übernehmen, sondern frisch laden.
 const NEU = new Set(['o-pdf-2', 'g-hin', 'g-leg', 'g-s7', 'g-v1', 'g-v1-1', 'g-v1-2', 'g-v1-3', 'g-v10', 'g-v10-f', 'g-v14-1', 'g-v14-2', 'g-v14-3', 'g-v14-8', 'g-v14-f', 'g-v15', 'g-v15-1', 'g-v15-10', 'g-v15-2', 'g-v15-3', 'g-v15-4', 'g-v15-5', 'g-v15-7', 'g-v15-f', 'g-v2', 'g-v2-4', 'g-v2-f', 'g-v3-2', 'g-v4-4', 'o-filme-2', 'o-grammatik', 'o-metrik', 'o-mythen', 'o-pdf-2', 'o-start', 'o-ueben-2', 'o-vertiefung-2', 't-metrik-3', 't-metrik-6'].map(n => `ton/${n}.mp3`));
 const ABSCHNITTE = {daphne: 9, narcissus: 10, pyramus: 8, daedalus: 4, philemon: 6, orpheus: 6, pygmalion: 4};

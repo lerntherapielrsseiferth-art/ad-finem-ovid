@@ -1,7 +1,7 @@
 'use strict';
 /* Zugangscode: Hier stehen nur Prüfwerte, nicht die Codes. Eine Zeile löschen sperrt den Code (sw.js: Speichername erhöhen). */
 (() => {
-  const K = 'ovid-ad-finem:zugang', OK = [
+  const K = 'ovid-ad-finem:zugang', F = 'ovid-ad-finem:gesamtfilm', OK = [
     '210bff38f8ca70288026f26e4d7897b037aa52e9ed566ba48b69edb4311c501f', // eigener Code
     'cb7abe25bb39e73208ba024930d99da17e8b5305090d9e36fbd3951960535967', // Code 1
     '4dd10f248f5082526e69b2e05c49c8e9398d9d68864e69923697f9d91efd2630', // Code 2
@@ -14,25 +14,27 @@
     'dbf91cf94245ba9777afa94b199712194365582e05f2e74f559a8bf21faf5ae6', // Code 9
     '815586d69b7af54aa0dfdb9a98a5f0c1e14eaf350902b5a2c4dbbd03fff9461f', // Code 10
   ];
-  let da = null; try { da = localStorage.getItem(K); } catch (e) {}
-  if (OK.includes(da)) return;
+  /* Die Filme gibt der Server nur mit dem zweiten Wert (F) heraus, siehe worker.js. Gesperrte Codes auch dort löschen. */
+  let da = null, film = null; try { da = localStorage.getItem(K); film = localStorage.getItem(F); } catch (e) {}
+  const filme = v => { window.FILMWEG = `filme/${v}/`; };
+  if (OK.includes(da) && /^[0-9a-f]{64}$/.test(film || '')) return filme(film);
   const R = document.documentElement, frei = () => /^#(impressum|datenschutz)$/.test(location.hash);
   const stand = () => R.classList.toggle('zu', !frei()); stand(); addEventListener('hashchange', stand);
-  const wert = async t => { const s = new TextEncoder(), k = await crypto.subtle.importKey('raw', s.encode(t), 'PBKDF2', false, ['deriveBits']);
-    return [...new Uint8Array(await crypto.subtle.deriveBits({name: 'PBKDF2', hash: 'SHA-256', salt: s.encode('ad-finem-ovid-2026'), iterations: 300000}, k, 256))].map(b => b.toString(16).padStart(2, '0')).join(''); };
+  const wert = async (t, salz) => { const s = new TextEncoder(), k = await crypto.subtle.importKey('raw', s.encode(t), 'PBKDF2', false, ['deriveBits']);
+    return [...new Uint8Array(await crypto.subtle.deriveBits({name: 'PBKDF2', hash: 'SHA-256', salt: s.encode(salz), iterations: 300000}, k, 256))].map(b => b.toString(16).padStart(2, '0')).join(''); };
   document.addEventListener('DOMContentLoaded', () => {
     const d = document.createElement('div'); d.id = 'zugang';
     d.innerHTML = `<form autocomplete="off"><svg aria-hidden="true"><use href="#kol"/></svg><h1>AD FINEM</h1><p>Ovid-Lektüre, Erklärungen und Grammatik</p>
-      <label for="zcode">Bitte gib deinen <b>Zugangscode</b> ein.</label>
+      <label for="zcode">Bitte gib deinen <b>Zugangscode</b> ein.</label>${OK.includes(da) ? '<p>Die Filme sind jetzt besser geschützt. Deshalb brauchst du den Code noch einmal.</p>' : ''}
       <input id="zcode" type="text" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="OVID-XXXX-XXXX"><p class="zmeld" role="alert"></p><button class="k">Weiter</button>
       <p class="zfuss"><a href="#impressum">Impressum</a><a href="#datenschutz">Datenschutz</a></p></form>`;
     document.body.prepend(d); const f = d.querySelector('form'), i = d.querySelector('input'), m = d.querySelector('.zmeld'), b = d.querySelector('button');
     f.addEventListener('submit', async ev => {
       ev.preventDefault(); let t = i.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (t.length === 8) t = 'OVID' + t; if (!t) { m.textContent = 'Bitte gib deinen Code ein.'; return i.focus(); }
-      b.disabled = true; m.textContent = ''; let w = ''; try { w = await wert(t); } catch (e) {} b.disabled = false;
+      b.disabled = true; m.textContent = ''; let w = '', v = ''; try { w = await wert(t, 'ad-finem-ovid-2026'); if (OK.includes(w)) v = await wert(t, 'ad-finem-gesamtfilm-2026'); } catch (e) { w = ''; } b.disabled = false;
       if (!w) m.textContent = 'Der Code lässt sich hier nicht prüfen. Öffne die Seite bitte in Safari.';
       else if (!OK.includes(w)) { m.textContent = 'Der Code stimmt leider nicht. Bitte noch einmal versuchen.'; i.select(); }
-      else { try { localStorage.setItem(K, w); } catch (e) {} removeEventListener('hashchange', stand); R.classList.remove('zu'); d.remove(); scrollTo(0, 0); }
+      else { try { localStorage.setItem(K, w); localStorage.setItem(F, v); if (/^#(film-|weg)/.test(location.hash)) return location.reload(); } catch (e) {} filme(v); removeEventListener('hashchange', stand); R.classList.remove('zu'); d.remove(); scrollTo(0, 0); }
     });
   });
 })();
