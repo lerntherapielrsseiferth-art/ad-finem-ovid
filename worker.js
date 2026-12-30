@@ -32,6 +32,16 @@ const LEHRFILM = [
   'ns67oy63aj', // Familie 13
   '1r8071cwzuz', // Familie 14
   '3gfqswydhm', // Familie 15
+  'n2o1u0rbvp', // Neu 1
+  'alnv7rpm07', // Neu 2
+  '2fz65gvit0y', // Neu 3
+  '16vg3j9spqv', // Neu 4
+  '1zi78u9hqsc', // Neu 5
+  '1bintv0tiit', // Neu 6
+  '1aj2dde2wrw', // Neu 7
+  '1jxihmyfcnq', // Neu 8
+  'n4ljp2q32x', // Neu 9
+  'vlul7tib42', // Neu 10
 ];
 function pruefwert(str,seed){seed=seed||7;var h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(var i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36)}
 const zu = () => new Response('Zugangscode nötig', {status: 403, headers: {'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store'}});

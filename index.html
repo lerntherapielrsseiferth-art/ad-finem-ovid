@@ -38,7 +38,7 @@ html.gate48 body>*:not(#gate48):not(style):not(script){display:none!important}
 </style>
 <script>
 (function(){
-  /* Web/iPhone: eigener Code + Familien 1-15 (APK-Codes 16-30 nur in der Android-App) */
+  /* Web/iPhone: eigener Code + Familien 1-15 + Neu 1-10 (APK-Codes 16-30 nur in der Android-App) */
   var AP=['18co0cg0ywv','2dxs6rbvb5d','1p6lzxzvlg5','2171ll91r3t','1tfyrffyd9z','wsecfvd6er','2712dfbc4jb','1jw12ovq7a','1f557s5gjh5','29fq1xe9cgc','17ri5z2nfoe','14segq6op7a','10imf7kkexa','1atndazijsr','29y6wo7lec8'];
   var K='adfinem:zugang',OK=[
     '1exozue0oyg' /* eigener Code */,
@@ -56,7 +56,17 @@ html.gate48 body>*:not(#gate48):not(style):not(script){display:none!important}
     'r6iqr74gns' /* Familie 12 */,
     'ns67oy63aj' /* Familie 13 */,
     '1r8071cwzuz' /* Familie 14 */,
-    '3gfqswydhm' /* Familie 15 */
+    '3gfqswydhm' /* Familie 15 */,
+    'n2o1u0rbvp' /* Neu 1 */,
+    'alnv7rpm07' /* Neu 2 */,
+    '2fz65gvit0y' /* Neu 3 */,
+    '16vg3j9spqv' /* Neu 4 */,
+    '1zi78u9hqsc' /* Neu 5 */,
+    '1bintv0tiit' /* Neu 6 */,
+    '1aj2dde2wrw' /* Neu 7 */,
+    '1jxihmyfcnq' /* Neu 8 */,
+    'n4ljp2q32x' /* Neu 9 */,
+    'vlul7tib42' /* Neu 10 */
   ];
   function h(str,seed){seed=seed||7;var h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(var i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36)}
   /* Lehrfilme: Auf der Webseite gibt der Server sie nur mit gültigem Zugangscode heraus (worker.js). Netlify, GitHub Pages und die Apps liefern sie direkt. */

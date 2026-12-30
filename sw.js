@@ -1,5 +1,5 @@
 /* Ad finem – Offline-Speicher */
-const CACHE='pontes-latini-20261220-v44m';
+const CACHE='pontes-latini-20261220-v44n';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png'];
 /* Schriften und Vorschaubild: werden mitgespeichert, dürfen aber fehlen */
 const EXTRA=['./fonts/alegreya-italic-latin-ext.woff2','./fonts/alegreya-italic-latin.woff2','./fonts/alegreya-latin-ext.woff2','./fonts/alegreya-latin.woff2','./fonts/alegreya-sans-400-latin-ext.woff2','./fonts/alegreya-sans-400-latin.woff2','./fonts/alegreya-sans-500-latin-ext.woff2','./fonts/alegreya-sans-500-latin.woff2','./fonts/alegreya-sans-700-latin-ext.woff2','./fonts/alegreya-sans-700-latin.woff2','./fonts/cinzel-latin-ext.woff2','./fonts/cinzel-latin.woff2','./lehrfilm-partizipien.jpg','./lehrfilm-aci.jpg','./lehrfilm-partizipien2.jpg','./lehrfilm-infinitive.jpg','./lehrfilm-skandierung.jpg','./lehrfilm-metren.jpg'];
