@@ -14,9 +14,31 @@ const FILM = [
   '224526d25df0adc4aeab7acdfa783d6233af11470154ec204db8f8ab7243a1ae', // Code 9
   'd10cb41c23899266aa9320d88e74fb89da4de7dbfd4162c286372022e7834ded', // Code 10
 ];
+// Lehrfilme der Ad-Finem-App: dieselben Prüfwerte wie in index.html. Eine Zeile dort und hier löschen sperrt den Code.
+const LEHRFILM = [
+  '1exozue0oyg', // eigener Code
+  '1sohuki1irf', // Familie 1
+  '190nqwrwrj4', // Familie 2
+  '268goeo3537', // Familie 3
+  '1ef98s38sl3', // Familie 4
+  '50bs7du5hs', // Familie 5
+  '1pzim7uwvic', // Familie 6
+  '105swrwmwoa', // Familie 7
+  '1ceyasp0is1', // Familie 8
+  'qedtgeejqo', // Familie 9
+  '253gxq7aldi', // Familie 10
+  'pzlpl6xq2h', // Familie 11
+  'r6iqr74gns', // Familie 12
+  'ns67oy63aj', // Familie 13
+  '1r8071cwzuz', // Familie 14
+  '3gfqswydhm', // Familie 15
+];
+function pruefwert(str,seed){seed=seed||7;var h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(var i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36)}
 const zu = () => new Response('Zugangscode nötig', {status: 403, headers: {'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store'}});
-// Adresse eines Films: …/film/<Zugang>/300.mp4 oder …/filme/<Zugang>/daphne.mp4. Ergebnis: Adresse der Datei, sonst nichts.
+// Adresse eines Films: …/film/<Zugang>/300.mp4 oder …/filme/<Zugang>/daphne.mp4 oder /lehrfilme/<Code>/lehrfilm-aci.mp4. Ergebnis: Adresse der Datei, sonst nichts.
 async function filmdatei(pfad) {
+  const l = /^\/lehrfilme\/([A-Z0-9]{4,40})\/(lehrfilm-[a-z0-9]+\.mp4)$/.exec(pfad);
+  if (l) return LEHRFILM.includes(pruefwert(l[1])) ? '/' + l[2] : '';
   const m = /^\/(gesamtfilm\/film|ovid\/filme)\/([0-9a-f]{64})\/([a-z0-9]+\.(?:mp4|m3u8))$/.exec(pfad);
   if (!m) return '';
   const p = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(m[2])))].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -28,7 +50,7 @@ export default {
     let pfad = new URL(request.url).pathname;
     try { pfad = decodeURIComponent(pfad); } catch (e) { return zu(); }
     const url = new URL(request.url);
-    if (/^\/+(gesamtfilm\/+film|ovid\/+filme)(\/|$)/i.test(pfad)) {
+    if (/^\/+((gesamtfilm\/+film|ovid\/+filme|lehrfilme)(\/|$)|lehrfilm-.*\.mp4)/i.test(pfad)) {
       const d = await filmdatei(pfad);
       if (!d) return zu();
       url.pathname = d;

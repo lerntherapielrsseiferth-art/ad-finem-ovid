@@ -59,18 +59,21 @@ html.gate48 body>*:not(#gate48):not(style):not(script){display:none!important}
     '3gfqswydhm' /* Familie 15 */
   ];
   function h(str,seed){seed=seed||7;var h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(var i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36)}
-  var saved=null;try{saved=localStorage.getItem(K)}catch(e){}
-  if(saved&&OK.indexOf(saved)>=0)return;
+  /* Lehrfilme: Auf der Webseite gibt der Server sie nur mit gültigem Zugangscode heraus (worker.js). Netlify, GitHub Pages und die Apps liefern sie direkt. */
+  var C='adfinem:code',web=/^https?:$/.test(location.protocol)&&!/(^localhost|\.netlify\.app|\.github\.io)$/.test(location.hostname);
+  window.filmAdr=function(s){return web&&window.FILMCODE&&/\.mp4$/.test(s)?'lehrfilme/'+window.FILMCODE+'/'+s:s};
+  var saved=null,code='';try{saved=localStorage.getItem(K);code=localStorage.getItem(C)||''}catch(e){}
+  if(saved&&OK.indexOf(saved)>=0&&(!web||h(code)===saved)){window.FILMCODE=code;return}
   document.documentElement.classList.add('gate48');
   function build(){
     var d=document.createElement('div');d.id='gate48';
-    d.innerHTML='<form class="gbox" autocomplete="off"><div style="font-size:2.4rem">🏛️</div><h1>Ad finem</h1><p>Latein lernen</p><p>Bitte gib deinen <b>Zugangscode</b> ein.</p><input name="c" type="text" inputmode="text" autocapitalize="characters" spellcheck="false" placeholder="Zugangscode" aria-label="Zugangscode"><div class="gerr" role="alert"></div><button type="submit">Weiter</button>'+
-      '<details><summary>Impressum und Datenschutz</summary><p><b>Marie Christiane Seiferth</b><br>Lerntherapie LRS<br>Thomasiusstraße 16<br>60316 Frankfurt am Main<br>E-Mail: lerntherapie-lrs@mail.de</p><p>Der Zugangscode wird nur auf deinem Gerät gespeichert. Es werden keine Daten an uns gesendet. Die vollständige Datenschutzerklärung findest du nach der Anmeldung unten auf der Startseite.</p><p>© 2026 Marie Christiane Seiferth. Alle Rechte vorbehalten.</p></details></form>';
+    d.innerHTML='<form class="gbox" autocomplete="off"><div style="font-size:2.4rem">🏛️</div><h1>Ad finem</h1><p>Latein lernen</p><p>Bitte gib deinen <b>Zugangscode</b> ein.</p>'+(saved&&OK.indexOf(saved)>=0?'<p>Die Filme sind jetzt besser geschützt. Deshalb brauchst du den Code noch einmal.</p>':'')+'<input name="c" type="text" inputmode="text" autocapitalize="characters" spellcheck="false" placeholder="Zugangscode" aria-label="Zugangscode"><div class="gerr" role="alert"></div><button type="submit">Weiter</button>'+
+      '<details><summary>Impressum und Datenschutz</summary><p><b>Marie Christiane Seiferth</b><br>Lerntherapie LRS<br>Thomasiusstraße 16<br>60316 Frankfurt am Main<br>E-Mail: lerntherapie-lrs@mail.de</p><p>Der Zugangscode wird auf deinem Gerät gespeichert. Beim Laden der Lehrfilme wird er an den Server dieser Seite geschickt und dort geprüft. Weitere Eingaben werden nicht an uns gesendet. Die vollständige Datenschutzerklärung findest du nach der Anmeldung unten auf der Startseite.</p><p>© 2026 Marie Christiane Seiferth. Alle Rechte vorbehalten.</p></details></form>';
     document.body.appendChild(d);
     var f=d.querySelector('form'),i=f.c,er=d.querySelector('.gerr');
     f.addEventListener('submit',function(ev){ev.preventDefault();
-      var v=h(String(i.value||'').toUpperCase().replace(/[^A-Z0-9]/g,''));
-      if(OK.indexOf(v)>=0){try{localStorage.setItem(K,v)}catch(e){}document.documentElement.classList.remove('gate48');d.remove();try{window.dispatchEvent(new Event('resize'))}catch(e){}}
+      var t=String(i.value||'').toUpperCase().replace(/[^A-Z0-9]/g,''),v=h(t);
+      if(OK.indexOf(v)>=0){try{localStorage.setItem(K,v);localStorage.setItem(C,t)}catch(e){}window.FILMCODE=t;[].forEach.call(document.querySelectorAll('video[src^="lehrfilm-"]'),function(x){x.src=x.getAttribute('src').replace(/^[^#]+/,window.filmAdr)});document.documentElement.classList.remove('gate48');d.remove();try{window.dispatchEvent(new Event('resize'))}catch(e){}}
       else if(AP.indexOf(v)>=0){er.textContent='Dieser Code gilt nur in der Android-App (APK). Bitte dort eingeben.';i.select();}else{er.textContent='Der Code stimmt leider nicht. Bitte noch einmal versuchen.';i.select();}
     });
     setTimeout(function(){try{i.focus()}catch(e){}},300);
@@ -4480,7 +4483,7 @@ async function appDownload(kind){
   let src=null;
   try{const r=await fetch(location.href.split('#')[0],{cache:'no-store'});if(r.ok){const t=await r.text();if(t.includes('PONTES'))src=t}}catch(e){}
   if(!src){const c=document.documentElement.cloneNode(true);const a=c.querySelector('#app'),p=c.querySelector('#printarea');if(a)a.innerHTML='';if(p)p.innerHTML='';src='<!doctype html>'+c.outerHTML}
-  const getBin=async u=>{try{const r=await fetch(u);if(!r.ok)return null;const b=await r.blob();if(!b.size||/text\/html/.test(b.type))return null;return new Uint8Array(await b.arrayBuffer())}catch(e){return null}};
+  const getBin=async u=>{try{const r=await fetch(filmAdr(u));if(!r.ok)return null;const b=await r.blob();if(!b.size||/text\/html/.test(b.type))return null;return new Uint8Array(await b.arrayBuffer())}catch(e){return null}};
   const toData=(u8,type)=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return 'data:'+type+';base64,'+btoa(s)};
   const names=['apple-touch-icon.png','icon-192.png','icon-512.png','icon-maskable-512.png','manifest.webmanifest','sw.js','lehrfilm-partizipien.jpg','lehrfilm-aci.jpg','lehrfilm-partizipien2.jpg','lehrfilm-infinitive.jpg','lehrfilm-skandierung.jpg','lehrfilm-metren.jpg','screenshot-mobil.png','screenshot-breit.png','fonts/alegreya-italic-latin.woff2','fonts/alegreya-italic-latin-ext.woff2','fonts/alegreya-latin.woff2','fonts/alegreya-latin-ext.woff2','fonts/alegreya-sans-500-latin.woff2','fonts/alegreya-sans-700-latin.woff2','fonts/alegreya-sans-400-latin.woff2','fonts/alegreya-sans-500-latin-ext.woff2','fonts/alegreya-sans-700-latin-ext.woff2','fonts/alegreya-sans-400-latin-ext.woff2','fonts/cinzel-latin.woff2','fonts/cinzel-latin-ext.woff2'];
   if(kind==='zip') names.push('lehrfilm-partizipien.mp4','lehrfilm-aci.mp4','lehrfilm-partizipien2.mp4','lehrfilm-infinitive.mp4','lehrfilm-skandierung.mp4','lehrfilm-metren.mp4','skandierung.pdf','metren.pdf','fonts/OFL.txt');
@@ -7993,7 +7996,7 @@ function lfHTML(start,note){
   return `<div class="lf" data-start="${start||0}">
    <div class="row between" style="align-items:baseline"><span class="label">${esc(LF.t)} · ${LF.dur} min</span>${done?'<span class="small pbown">✓ angesehen</span>':''}</div>
    ${note?`<p class="small" style="margin:0">${esc(note)}</p>`:''}
-   <video class="lf-v" controls controlslist="nodownload noremoteplayback" disablepictureinpicture oncontextmenu="return false" playsinline preload="metadata" poster="${LF.poster}" src="${LF.src}${start?'#t='+start:''}" aria-label="${esc(LF.t)}">Dein Browser kann das Video nicht abspielen.</video>
+   <video class="lf-v" controls controlslist="nodownload noremoteplayback" disablepictureinpicture oncontextmenu="return false" playsinline preload="metadata" poster="${LF.poster}" src="${filmAdr(LF.src)}${start?'#t='+start:''}" aria-label="${esc(LF.t)}">Dein Browser kann das Video nicht abspielen.</video>
    <p class="small muted" style="margin:0">${esc(LF.sub)}. Untertitel sind im Film eingeblendet.</p>
    <div class="lf-ch" role="group" aria-label="Kapitel">${LF.ch.map(([t,n])=>`<button class="chip" data-act="lf-jump" data-t="${t}"><span class="muted">${lfFmt(t)}</span> ${esc(n)}</button>`).join('')}</div>
    <details class="lf-tx"><summary class="small"><b>Mitlesen:</b> der gesprochene Text zum Film</summary><ol>${LF.cues.map(([t,x])=>`<li><button data-act="lf-jump" data-t="${t}"><span class="muted">${lfFmt(t)}</span> ${esc(x)}</button></li>`).join('')}</ol></details>
@@ -8051,7 +8054,7 @@ const LF2={src:'lehrfilm-aci.mp4',poster:'lehrfilm-aci.jpg',t:'Lehrfilm: AcI in 
 function lf2HTML(){
   return `<div class="lf lf2">
    <div class="row between" style="align-items:baseline"><span class="label">${esc(LF2.t)} · ${LF2.dur} min</span></div>
-   <video class="lf-v2" controls controlslist="nodownload noremoteplayback" disablepictureinpicture oncontextmenu="return false" playsinline preload="metadata" poster="${LF2.poster}" src="${LF2.src}" aria-label="${esc(LF2.t)}">Dein Browser kann das Video nicht abspielen.</video>
+   <video class="lf-v2" controls controlslist="nodownload noremoteplayback" disablepictureinpicture oncontextmenu="return false" playsinline preload="metadata" poster="${LF2.poster}" src="${filmAdr(LF2.src)}" aria-label="${esc(LF2.t)}">Dein Browser kann das Video nicht abspielen.</video>
    <p class="small muted" style="margin:0">${esc(LF2.sub)}</p>
    <div class="lf-ch" role="group" aria-label="Kapitel">${LF2.ch.map(([t,n])=>`<button class="chip" data-act="lf2-jump" data-t="${t}"><span class="muted">${lfFmt(t)}</span> ${esc(n)}</button>`).join('')}</div>
   </div>`;
@@ -8090,7 +8093,7 @@ const LF3={src:'lehrfilm-partizipien2.mp4',poster:'lehrfilm-partizipien2.jpg',t:
 function lf3HTML(){
   return `<div class="lf lf3">
    <div class="row between" style="align-items:baseline"><span class="label">${esc(LF3.t)} · ${LF3.dur} min</span></div>
-   <video class="lf-v3" controls controlslist="nodownload noremoteplayback" disablepictureinpicture oncontextmenu="return false" playsinline preload="metadata" poster="${LF3.poster}" src="${LF3.src}" aria-label="${esc(LF3.t)}">Dein Browser kann das Video nicht abspielen.</video>
+   <video class="lf-v3" controls controlslist="nodownload noremoteplayback" disablepictureinpicture oncontextmenu="return false" playsinline preload="metadata" poster="${LF3.poster}" src="${filmAdr(LF3.src)}" aria-label="${esc(LF3.t)}">Dein Browser kann das Video nicht abspielen.</video>
    <p class="small muted" style="margin:0">${esc(LF3.sub)}</p>
    <div class="lf-ch" role="group" aria-label="Kapitel">${LF3.ch.map(([t,n])=>`<button class="chip" data-act="lf3-jump" data-t="${t}"><span class="muted">${lfFmt(t)}</span> ${esc(n)}</button>`).join('')}</div>
   </div>`;
@@ -8113,7 +8116,7 @@ const LF4={src:'lehrfilm-infinitive.mp4',poster:'lehrfilm-infinitive.jpg',t:'Erk
 function lf4HTML(){
   return `<div class="lf lf4">
    <div class="row between" style="align-items:baseline"><span class="label">${esc(LF4.t)} · ${LF4.dur} min</span></div>
-   <video class="lf-v4" controls controlslist="nodownload noremoteplayback" disablepictureinpicture oncontextmenu="return false" playsinline preload="metadata" poster="${LF4.poster}" src="${LF4.src}" aria-label="${esc(LF4.t)}">Dein Browser kann das Video nicht abspielen.</video>
+   <video class="lf-v4" controls controlslist="nodownload noremoteplayback" disablepictureinpicture oncontextmenu="return false" playsinline preload="metadata" poster="${LF4.poster}" src="${filmAdr(LF4.src)}" aria-label="${esc(LF4.t)}">Dein Browser kann das Video nicht abspielen.</video>
    <p class="small muted" style="margin:0">${esc(LF4.sub)}</p>
    <div class="lf-ch" role="group" aria-label="Kapitel">${LF4.ch.map(([t,n])=>`<button class="chip" data-act="lf4-jump" data-t="${t}"><span class="muted">${lfFmt(t)}</span> ${esc(n)}</button>`).join('')}</div>
   </div>`;
@@ -12781,8 +12784,8 @@ details.gg+details.gg{margin-top:-8px}
    <div style="display:grid;gap:10px">
     <div><h3>Verantwortlich</h3><p class="small" style="margin:0">${IMP.name} (${IMP.firma}), ${IMP.str}, ${IMP.ort}${mail?`, E-Mail: <a href="mailto:${mail}">${mail}</a>`:''}</p></div>
     <div><h3>Das Wichtigste in Kürze</h3><p class="small" style="margin:0">Ad finem braucht keine Anmeldung und kein Konto. Es gibt keine Werbung, keine Cookies, keine Analyse- oder Tracking-Dienste und keine eingebundenen Inhalte fremder Anbieter. Schriften, Bilder und Videos werden von dieser Seite selbst geladen.</p></div>
-    <div><h3>Speicherung auf deinem Gerät</h3><p class="small" style="margin:0">Dein Lernstand, deine Einstellungen und selbst eingetragene Vokabeln werden nur im lokalen Speicher deines Browsers bzw. der App auf deinem Gerät abgelegt. Damit Ad finem auch offline funktioniert, legt der Browser außerdem eine Kopie der App-Dateien im Offline-Speicher ab. Diese Daten werden nicht an uns oder an Dritte übertragen. Die Speicherung ist für die von dir gewünschte Funktion unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Du kannst sie jederzeit löschen, indem du unter „Lernstand sichern und übertragen“ neu anfängst, die Website-Daten im Browser löschst oder die App vom Gerät entfernst.</p></div>
-    <div><h3>Hosting der Webversion</h3><p class="small" style="margin:0">Die Webversion wird bei Netlify (Netlify, Inc., USA) und bei GitHub Pages (GitHub, Inc., USA) bereitgestellt. Wenn du die Seite aufrufst, verarbeitet der jeweilige Anbieter technisch notwendige Zugriffsdaten wie IP-Adresse, Datum und Uhrzeit, aufgerufene Datei und Browsertyp, um die Seite auszuliefern und vor Angriffen zu schützen. Rechtsgrundlage ist unser berechtigtes Interesse an einer sicheren und funktionsfähigen Bereitstellung (Art. 6 Abs. 1 lit. f DSGVO). Dabei können Daten in die USA übermittelt werden; die Übermittlung stützt sich auf das EU-US Data Privacy Framework bzw. auf EU-Standardvertragsklauseln. Wir selbst werten diese Daten nicht aus.</p></div>
+    <div><h3>Speicherung auf deinem Gerät</h3><p class="small" style="margin:0">Dein Lernstand, deine Einstellungen und selbst eingetragene Vokabeln werden nur im lokalen Speicher deines Browsers bzw. der App auf deinem Gerät abgelegt. Damit Ad finem auch offline funktioniert, legt der Browser außerdem eine Kopie der App-Dateien im Offline-Speicher ab. Diese Daten werden nicht an uns oder an Dritte übertragen. Eine Ausnahme ist dein Zugangscode: Er wird auf der Webseite beim Laden der Lehrfilme an den Server geschickt und dort geprüft. Die Speicherung ist für die von dir gewünschte Funktion unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Du kannst sie jederzeit löschen, indem du unter „Lernstand sichern und übertragen“ neu anfängst, die Website-Daten im Browser löschst oder die App vom Gerät entfernst.</p></div>
+    <div><h3>Hosting der Webversion</h3><p class="small" style="margin:0">Die Webversion wird bei Cloudflare (Cloudflare, Inc., USA), bei Netlify (Netlify, Inc., USA) und bei GitHub Pages (GitHub, Inc., USA) bereitgestellt. Wenn du die Seite aufrufst, verarbeitet der jeweilige Anbieter technisch notwendige Zugriffsdaten wie IP-Adresse, Datum und Uhrzeit, aufgerufene Datei und Browsertyp, um die Seite auszuliefern und vor Angriffen zu schützen. Rechtsgrundlage ist unser berechtigtes Interesse an einer sicheren und funktionsfähigen Bereitstellung (Art. 6 Abs. 1 lit. f DSGVO). Dabei können Daten in die USA übermittelt werden; die Übermittlung stützt sich auf das EU-US Data Privacy Framework bzw. auf EU-Standardvertragsklauseln. Wir selbst werten diese Daten nicht aus.</p></div>
     <div><h3>Android- und iPhone-App</h3><p class="small" style="margin:0">Die Apps enthalten alle Inhalte und laufen ohne Internetverbindung. Die Android-App hat keine Berechtigung für den Internetzugriff. Alle Daten bleiben auf deinem Gerät.</p></div>
     <div><h3>Sprachausgabe</h3><p class="small" style="margin:0">Zum Vorlesen nutzt Ad finem die Sprachausgabe deines Geräts bzw. Browsers. Je nach Gerät und eingestellter Stimme kann der Hersteller (z. B. Apple, Google, Microsoft) den Text über eigene Server in Sprache umwandeln; dafür gelten dessen Datenschutzbestimmungen.</p></div>
     <div><h3>Kontakt per E-Mail</h3><p class="small" style="margin:0">Wenn du uns eine E-Mail schreibst, verwenden wir deine Angaben nur, um deine Nachricht zu beantworten (Art. 6 Abs. 1 lit. f DSGVO), und löschen sie, wenn sie dafür nicht mehr gebraucht werden.</p></div>
@@ -12916,7 +12919,7 @@ const LFM=[{"id": "skand", "src": "lehrfilm-skandierung.mp4", "poster": "lehrfil
 function lfmHTML(F){
   return `<div class="lf lfm" data-n="${F.id}">
    <div class="row between" style="align-items:baseline"><span class="label">${esc(F.t)} · ${F.dur} min</span></div>
-   <video class="lf-vm" controls controlslist="nodownload noremoteplayback" disablepictureinpicture oncontextmenu="return false" playsinline preload="metadata" poster="${F.poster}" src="${F.src}" aria-label="${esc(F.t)}">Dein Browser kann das Video nicht abspielen.</video>
+   <video class="lf-vm" controls controlslist="nodownload noremoteplayback" disablepictureinpicture oncontextmenu="return false" playsinline preload="metadata" poster="${F.poster}" src="${filmAdr(F.src)}" aria-label="${esc(F.t)}">Dein Browser kann das Video nicht abspielen.</video>
    <p class="small muted" style="margin:0">${esc(F.sub)}</p>
    <p style="margin:0"><a class="btn" href="${F.pdf}" target="_blank" rel="noopener">PDF mit Übungen und Lösungen öffnen (${F.ps})</a></p>
    <div class="lf-ch" role="group" aria-label="Kapitel">${F.ch.map(([t,n])=>`<button class="chip" data-act="lfm-jump" data-t="${t}"><span class="muted">${lfFmt(t)}</span> ${esc(n)}</button>`).join('')}</div>
