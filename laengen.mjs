@@ -3,7 +3,7 @@ import {readdirSync, statSync, writeFileSync} from 'node:fs';
 const L = {}, alle = o => readdirSync(o || '.', {withFileTypes: true}).forEach(d => {
   const p = o + d.name;
   if (d.isDirectory()) { if (!/^(\.|node_modules$)/.test(d.name) && p !== 'gesamtfilm/film') alle(p + '/'); }
-  else if (/\.(mp4|mp3)$/.test(d.name)) L['/' + p] = statSync(p).size;
+  else if (/\.(mp4|mp3|pdf)$/.test(d.name)) L['/' + p] = statSync(p).size;
 });
 alle('');
 writeFileSync('laengen.json', JSON.stringify(L));

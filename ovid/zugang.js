@@ -17,6 +17,9 @@
   /* Die Filme gibt der Server nur mit dem zweiten Wert (F) heraus, siehe worker.js. Gesperrte Codes auch dort löschen. */
   let da = null, film = null; try { da = localStorage.getItem(K); film = localStorage.getItem(F); } catch (e) {}
   const filme = v => { window.FILMWEG = `filme/${v}/`; };
+  /* PDFs: erst beim Antippen den Zugang anhängen. So bleibt er aus kopierten Links heraus. Der Server prüft ihn und zeigt die Adresse ohne Zugang. */
+  document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href^="pdf/"]'), h = a && a.getAttribute('href'), v = /^filme\/([0-9a-f]{64})\/$/.exec(window.FILMWEG || '');
+    if (!v || !/^pdf\/\w+\.pdf$/.test(h)) return; a.setAttribute('href', h.replace('pdf/', `pdf/${v[1]}/`)); setTimeout(() => a.setAttribute('href', h), 0); });
   if (OK.includes(da) && /^[0-9a-f]{64}$/.test(film || '')) return filme(film);
   const R = document.documentElement, frei = () => /^#(impressum|datenschutz)$/.test(location.hash);
   const stand = () => R.classList.toggle('zu', !frei()); stand(); addEventListener('hashchange', stand);

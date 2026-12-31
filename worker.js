@@ -51,16 +51,31 @@ async function filmdatei(pfad) {
   if (l) return LEHRFILM.includes(pruefwert(l[1])) ? '/' + l[2] : '';
   const m = /^\/(gesamtfilm\/film|ovid\/filme)\/([0-9a-f]{64})\/([a-z0-9]+\.(?:mp4|m3u8))$/.exec(pfad);
   if (!m) return '';
-  const p = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(m[2])))].map(b => b.toString(16).padStart(2, '0')).join('');
-  return FILM.includes(p) ? `/${m[1]}/${m[3]}` : '';
+  return await ovidGilt(m[2]) ? `/${m[1]}/${m[3]}` : '';
 }
+const ovidGilt = async v => FILM.includes([...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)))].map(b => b.toString(16).padStart(2, '0')).join(''));
+// PDFs: Die App öffnet /ovid/pdf/<Zugang>/x.pdf oder /lehrfilme/<Code>/metren.pdf. Der Server prüft das, merkt es sich einen Tag in einem Cookie
+// und leitet auf die Adresse ohne Zugang weiter. So steht der Code nicht in der Adresszeile, und ein weitergeschickter Link öffnet nichts.
+const PDF = /^\/(?:ovid\/pdf\/[A-Za-z0-9_]+|skandierung|metren)\.pdf$/;
+async function pdfdatei(pfad, request) {
+  const o = /^\/ovid\/pdf\/([0-9a-f]{64})\/([A-Za-z0-9_]+\.pdf)$/.exec(pfad), l = /^\/lehrfilme\/([A-Z0-9]{4,40})\/((?:skandierung|metren)\.pdf)$/.exec(pfad);
+  const weiter = (ziel, wert, weg) => new Response(null, {status: 302, headers: {location: ziel, 'cache-control': 'no-store', 'set-cookie': `pdf=${wert}; Path=${weg}; Max-Age=86400; HttpOnly; Secure; SameSite=Lax`}});
+  if (o) return await ovidGilt(o[1]) ? weiter('/ovid/pdf/' + o[2], o[1], '/ovid/pdf/') : pdfZu();
+  if (l) return LEHRFILM.includes(pruefwert(l[1])) ? weiter('/' + l[2], l[1], '/' + l[2]) : pdfZu();
+  if (!PDF.test(pfad)) return pdfZu();
+  const c = /(?:^|;\s*)pdf=([A-Za-z0-9]{4,64})(?:;|$)/.exec(request.headers.get('cookie') || '');
+  return c && (pfad.startsWith('/ovid/') ? await ovidGilt(c[1]) : LEHRFILM.includes(pruefwert(c[1]))) ? null : pdfZu();
+}
+const pdfZu = () => new Response(`<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Zugangscode nötig</title><style>body{margin:0;min-height:100vh;display:grid;place-content:center;background:#083f78;color:#fff;font:20px/1.5 system-ui,sans-serif;text-align:center;padding:24px;box-sizing:border-box}a{color:#fff;display:block;padding:10px}</style><h1>Zugangscode nötig</h1><p>Bitte öffne das PDF in der App. Dort gibst du einmal deinen Zugangscode ein.</p><p><a href="/ovid/#pdf">Zur Ovid-App</a><a href="/">Zu Ad finem – Latein lernen</a></p></html>`, {status: 403, headers: {'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store'}});
 
 export default {
   async fetch(request, env) {
     let pfad = new URL(request.url).pathname;
     try { pfad = decodeURIComponent(pfad); } catch (e) { return zu(); }
     const url = new URL(request.url);
-    if (/^\/+((gesamtfilm\/+film|ovid\/+filme|lehrfilme)(\/|$)|lehrfilm-.*\.mp4)/i.test(pfad)) {
+    const pdf = /^\/+(ovid\/+pdf(\/|$)|(skandierung|metren)\.pdf|lehrfilme\/.*\.pdf$)/i.test(pfad);
+    if (pdf) { const a = await pdfdatei(pfad, request); if (a) return a; url.pathname = pfad; }
+    else if (/^\/+((gesamtfilm\/+film|ovid\/+filme|lehrfilme)(\/|$)|lehrfilm-.*\.mp4)/i.test(pfad)) {
       const d = await filmdatei(pfad);
       if (!d) return zu();
       url.pathname = d;
@@ -71,6 +86,7 @@ export default {
     const datei = await env.ASSETS.fetch(new Request(url, {method: request.method, headers: kopf}));
     const antwort = new Headers(datei.headers);
     antwort.set('accept-ranges', 'bytes');
+    if (pdf) antwort.set('cache-control', 'private, no-cache');
     const m = bereich && /^bytes=(\d*)-(\d*)$/.exec(bereich.trim()), laenge = Number(datei.headers.get('content-length')) || LAENGEN[decodeURIComponent(url.pathname)];
     if (!m || (!m[1] && !m[2]) || datei.status !== 200 || !laenge || !datei.body) return new Response(datei.body, {status: datei.status, headers: antwort});
     const von = m[1] ? Number(m[1]) : Math.max(0, laenge - Number(m[2]));
